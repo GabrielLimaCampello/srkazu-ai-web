@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08090d" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="SrKazu AI: assistente local para produção musical, Brazilian Phonk, Funk Dark, Suno e FL Studio." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SrKazu AI" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>SrKazu AI — WebGPU</title>
+</head>
+<body>
+  <noscript>
+    <div class="noscript">Ative o JavaScript para usar o SrKazu AI.</div>
+  </noscript>
+
+  <section id="lockScreen" class="lock-screen" aria-labelledby="lockTitle">
+    <div class="lock-card glass">
+      <img class="lock-avatar" src="./assets/srkazu-avatar.png" alt="Personagem SrKazu" />
+      <p class="eyebrow">SRKAZU LAB · WEBGPU</p>
+      <h1 id="lockTitle">SrKazu AI</h1>
+      <p id="lockDescription" class="muted">Crie uma senha local para proteger suas conversas neste navegador.</p>
+      <form id="lockForm" class="stack" autocomplete="off">
+        <label class="field">
+          <span id="passcodeLabel">Criar senha local</span>
+          <input id="passcodeInput" type="password" minlength="4" maxlength="80" required autocomplete="current-password" placeholder="Mínimo de 4 caracteres" />
+        </label>
+        <label id="confirmField" class="field">
+          <span>Confirmar senha</span>
+          <input id="confirmPasscodeInput" type="password" minlength="4" maxlength="80" autocomplete="new-password" placeholder="Digite novamente" />
+        </label>
+        <button id="unlockBtn" class="button primary" type="submit">Entrar no SrKazu AI</button>
+        <button id="skipLockBtn" class="button ghost" type="button">Usar sem senha local</button>
+      </form>
+      <p class="tiny muted">A senha é apenas um bloqueio local do navegador. Ela não torna um site público do GitHub Pages privado.</p>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <img src="./assets/srkazu-avatar.png" alt="SrKazu" />
+        <div>
+          <strong>SrKazu AI</strong>
+          <span>Local · sem API</span>
+        </div>
+        <button id="closeSidebarBtn" class="icon-button mobile-only" type="button" aria-label="Fechar menu">×</button>
+      </div>
+
+      <button id="newChatBtn" class="button new-chat" type="button">
+        <span>＋</span> Nova conversa
+      </button>
+
+      <div class="sidebar-section-title">CONVERSAS</div>
+      <nav id="chatList" class="chat-list" aria-label="Histórico de conversas"></nav>
+
+      <div class="sidebar-footer">
+        <button id="installBtn" class="sidebar-action hidden" type="button">⬇ Instalar aplicativo</button>
+        <button id="exportBtn" class="sidebar-action" type="button">⇩ Exportar dados</button>
+        <button id="settingsBtn" class="sidebar-action" type="button">⚙ Configurações</button>
+        <button id="lockBtn" class="sidebar-action" type="button">🔒 Bloquear</button>
+      </div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button id="menuBtn" class="icon-button mobile-only" type="button" aria-label="Abrir menu">☰</button>
+        <div class="topbar-title">
+          <strong id="activeChatTitle">Nova conversa</strong>
+          <span id="runtimeLabel">WebGPU local</span>
+        </div>
+
+        <label class="mode-control">
+          <span>Modo</span>
+          <select id="modeSelect" aria-label="Modo do assistente">
+            <option value="general">Geral</option>
+            <option value="lyrics">Letra</option>
+            <option value="suno">Suno</option>
+            <option value="flstudio">FL Studio</option>
+            <option value="cover">Capa</option>
+            <option value="launch">Lançamento</option>
+            <option value="message">Mensagem</option>
+          </select>
+        </label>
+
+        <div id="modelStatus" class="status-pill status-offline" title="Status da IA">
+          <span class="status-dot"></span>
+          <span id="modelStatusText">IA desligada</span>
+        </div>
+        <button id="loadModelBtn" class="button compact primary" type="button">Carregar IA</button>
+      </header>
+
+      <section id="chatViewport" class="chat-viewport" aria-live="polite">
+        <div id="welcomeView" class="welcome-view">
+          <div class="hero-card">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+              <img src="./assets/srkazu-avatar.png" alt="SrKazu" />
+              <p class="eyebrow">ASSISTENTE CRIATIVO LOCAL</p>
+              <h2>O que vamos produzir hoje?</h2>
+              <p>Funciona no navegador usando WebGPU. Nenhuma chave de API é necessária.</p>
+            </div>
+          </div>
+
+          <div id="quickActions" class="quick-grid">
+            <button type="button" data-mode="lyrics" data-prompt="Crie uma letra de Brazilian Phonk com um refrão muito curto, agressivo e grudento. Tema: noite, olhar e perigo.">
+              <span>🎵</span><strong>Nova letra</strong><small>Brazilian Phonk / Funk Dark</small>
+            </button>
+            <button type="button" data-mode="suno" data-prompt="Crie um prompt Style para o Suno com vocal principal limpo, sem ad-libs, sem backing vocals e com atmosfera dark cinematográfica.">
+              <span>⚡</span><strong>Prompt Suno</strong><small>Controle de vocal e estética</small>
+            </button>
+            <button type="button" data-mode="flstudio" data-prompt="Analise a ideia musical abaixo e proponha tonalidade, acordes, melodia, bassline e estrutura, preservando plugins e mixer: ">
+              <span>🎹</span><strong>Projeto FL Studio</strong><small>Arranjo, escala e MIDI</small>
+            </button>
+            <button type="button" data-mode="cover" data-prompt="Crie um conceito de capa 3000x3000 para uma montagem dark, com anime neon, tipografia 3D e alto contraste. Título: ">
+              <span>🎨</span><strong>Conceito de capa</strong><small>Dark urban / anime neon</small>
+            </button>
+          </div>
+
+          <div id="compatibilityCard" class="compatibility-card">
+            <strong>Verificando compatibilidade…</strong>
+            <span>O Chrome ou Edge atualizado em um PC com WebGPU é recomendado.</span>
+          </div>
+        </div>
+
+        <div id="messages" class="messages"></div>
+      </section>
+
+      <footer class="composer-wrap">
+        <div id="attachmentTray" class="attachment-tray hidden"></div>
+        <div class="composer">
+          <input id="fileInput" class="visually-hidden" type="file" multiple accept=".txt,.md,.json,.csv,.html,.css,.js,.ts,.xml,.yaml,.yml,.midi,.mid,.zip,.flp,image/*" />
+          <button id="attachBtn" class="icon-button composer-button" type="button" aria-label="Anexar arquivo" title="Anexar arquivo">＋</button>
+          <textarea id="messageInput" rows="1" maxlength="24000" placeholder="Mensagem para o SrKazu AI…" aria-label="Mensagem"></textarea>
+          <button id="stopBtn" class="icon-button composer-button hidden" type="button" aria-label="Parar geração" title="Parar">■</button>
+          <button id="sendBtn" class="send-button" type="button" aria-label="Enviar mensagem">➤</button>
+        </div>
+        <div class="composer-meta">
+          <span>Enter envia · Shift+Enter quebra linha</span>
+          <span id="fileHint">Arquivos são analisados localmente.</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="modelDialog" class="dialog">
+    <form method="dialog" class="dialog-card">
+      <button class="dialog-close" value="cancel" aria-label="Fechar">×</button>
+      <p class="eyebrow">MODELO LOCAL</p>
+      <h2>Carregar a IA</h2>
+      <p class="muted">Na primeira vez, o navegador baixa os pesos do modelo. O download pode ter de 1 a vários GB.</p>
+      <label class="field">
+        <span>Modelo</span>
+        <select id="modelSelect"></select>
+      </label>
+      <div class="model-detail-grid">
+        <div><span>Memória estimada</span><strong id="modelMemory">—</strong></div>
+        <div><span>Perfil</span><strong id="modelTier">—</strong></div>
+      </div>
+      <div class="progress-shell" aria-label="Progresso do modelo">
+        <div id="modelProgressBar" class="progress-bar"></div>
+      </div>
+      <p id="modelProgressText" class="progress-text">Escolha um modelo e clique em carregar.</p>
+      <div class="dialog-actions">
+        <button class="button ghost" value="cancel">Cancelar</button>
+        <button id="confirmLoadModelBtn" class="button primary" type="button">Baixar e carregar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="dialog wide-dialog">
+    <form method="dialog" class="dialog-card">
+      <button class="dialog-close" value="cancel" aria-label="Fechar">×</button>
+      <p class="eyebrow">PERSONALIZAÇÃO LOCAL</p>
+      <h2>Configurações</h2>
+
+      <div class="settings-grid">
+        <label class="field">
+          <span>Temperatura <output id="temperatureOutput">0.75</output></span>
+          <input id="temperatureInput" type="range" min="0" max="1.5" step="0.05" value="0.75" />
+        </label>
+        <label class="field">
+          <span>Máximo de tokens</span>
+          <select id="maxTokensSelect">
+            <option value="512">512 — respostas curtas</option>
+            <option value="1024" selected>1024 — equilibrado</option>
+            <option value="1536">1536 — detalhado</option>
+            <option value="2048">2048 — longo</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Memória pessoal local</span>
+        <textarea id="localMemoryInput" rows="10" maxlength="8000"></textarea>
+        <small>Este texto fica apenas neste navegador e é enviado ao modelo local em cada conversa.</small>
+      </label>
+
+      <div class="settings-actions-grid">
+        <button id="changePasscodeBtn" class="button ghost" type="button">Alterar senha local</button>
+        <button id="importBtn" class="button ghost" type="button">Importar backup</button>
+        <input id="importInput" class="visually-hidden" type="file" accept="application/json,.json" />
+        <button id="clearHistoryBtn" class="button danger" type="button">Apagar histórico</button>
+      </div>
+
+      <div class="dialog-actions">
+        <button class="button ghost" value="cancel">Cancelar</button>
+        <button id="saveSettingsBtn" class="button primary" type="button">Salvar configurações</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="passcodeDialog" class="dialog">
+    <form id="passcodeChangeForm" method="dialog" class="dialog-card">
+      <button class="dialog-close" value="cancel" aria-label="Fechar">×</button>
+      <p class="eyebrow">BLOQUEIO LOCAL</p>
+      <h2>Alterar senha</h2>
+      <label class="field">
+        <span>Nova senha</span>
+        <input id="newPasscodeInput" type="password" minlength="4" maxlength="80" required />
+      </label>
+      <label class="field">
+        <span>Confirmar nova senha</span>
+        <input id="newPasscodeConfirmInput" type="password" minlength="4" maxlength="80" required />
+      </label>
+      <label class="checkbox-row">
+        <input id="removePasscodeInput" type="checkbox" />
+        <span>Remover a senha local</span>
+      </label>
+      <div class="dialog-actions">
+        <button class="button ghost" value="cancel">Cancelar</button>
+        <button class="button primary" type="submit">Aplicar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

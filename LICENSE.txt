@@ -1,0 +1,7 @@
+Copyright (c) 2026 SrKazu.
+
+All rights reserved.
+
+The source code is publicly visible only because GitHub Pages may require a public repository on the selected account plan. No permission is granted to copy, redistribute, sell, sublicense, or create a competing branded derivative of this application without prior written permission from the copyright holder.
+
+Third-party components and models retain their own licenses. WebLLM is licensed under Apache-2.0. Model licenses vary by the model selected in the application.
